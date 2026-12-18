@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee &amp; Admin Dashboard | Agentix Labs</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#064CC5">
+  <link rel="icon" href="/{{ brand_assets.favicon_url }}" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body {
+      background: var(--bg-light);
+    }
+    .admin-topbar {
+      background: var(--white);
+      color: var(--navy);
+      border-bottom: 1px solid var(--line);
+      padding: 0.9rem 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .admin-logo-link {
+      display: inline-flex;
+      align-items: center;
+    }
+    .admin-logo-link img {
+      height: 50px;
+      width: auto;
+      object-fit: contain;
+    }
+    .admin-user-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .admin-pill {
+      font-size: 0.88rem;
+      color: var(--navy);
+      padding: 0.35rem 0.85rem;
+      border-radius: 99px;
+      background: var(--blue-soft);
+      border: 1px solid #DBEAFE;
+    }
+    .admin-main {
+      padding: 2.25rem 0 4rem;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .metric-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .metric-card span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .metric-card strong {
+      font-size: 1.9rem;
+      color: var(--black);
+      font-weight: 800;
+    }
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      padding: 0.65rem 1.2rem;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--black);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      color: var(--white);
+      border-color: var(--blue);
+    }
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel[hidden] {
+      display: none;
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr auto;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+      align-items: end;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 0.85rem 0.75rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      font-size: 0.94rem;
+    }
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--bg-light);
+    }
+    .status-select {
+      padding: 0.45rem 0.6rem;
+      font-size: 0.88rem;
+      min-width: 135px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    .badge--new, .badge--demonstration { background: var(--blue-soft); color: var(--blue); }
+    .badge--in_progress { background: #DBEAFE; color: #1E40AF; }
+    .badge--contacted { background: #E0E7FF; color: #3730A3; }
+    .badge--resolved, .badge--completed, .badge--published { background: #DCFCE7; color: #166534; }
+    .badge--archived, .badge--draft { background: #E5E7EB; color: #374151; }
+    .split-admin-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+    .admin-item-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 1.1rem;
+      margin-bottom: 0.9rem;
+      background: var(--white);
+    }
+    .admin-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.45rem;
+    }
+    .inline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .upload-row {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .checkbox-label input {
+      width: auto;
+    }
+    .btn-danger {
+      border-color: #B91C1C;
+      color: #B91C1C;
+      background: transparent;
+    }
+    .btn-danger:hover {
+      background: #B91C1C;
+      border-color: #B91C1C;
+      color: var(--white);
+    }
+    .empty-state {
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius-sm);
+    }
+    .preview-thumb-mini {
+      width: 110px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      margin-top: 0.5rem;
+    }
+    @media (max-width: 960px) {
+      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar, .split-admin-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .stats-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="admin-topbar">
+    <div class="container admin-topbar-inner">
+      <a class="admin-logo-link" href="/" aria-label="Agentix Labs home">
+        <img src="/{{ brand_assets.logo_dark_url }}" alt="Agentix Labs">
+      </a>
+      <div class="admin-user-actions">
+        <span class="admin-pill">Signed in as <strong>{{ admin_username }}</strong></span>
+        <a class="btn btn-outline btn-sm" href="/">View Site</a>
+        <form method="post" action="/admin/logout" style="margin:0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-primary btn-sm" type="submit">Log Out</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="container">
+      <h1 style="font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:1.25rem">Agentix Labs Operations Dashboard</h1>
+
+      <div class="stats-row" aria-label="Dashboard summary">
+        <div class="metric-card"><span>Total Enquiries</span><strong id="stat-total">0</strong></div>
+        <div class="metric-card"><span>Registered Users</span><strong id="stat-users">0</strong></div>
+        <div class="metric-card"><span>Portfolio Projects</span><strong id="stat-projects">0</strong></div>
+        <div class="metric-card"><span>Published Reviews</span><strong id="stat-reviews">0</strong></div>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="enquiries">Contact Enquiries</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="users">Registered Users</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="projects">Portfolio Projects</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="testimonials">Client Testimonials</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="branding">Company Branding</button>
+      </div>
+
+      <div id="admin-feedback" class="form-status" role="status" aria-live="polite" hidden></div>
+
+      <!-- 1. Enquiries Panel -->
+      <section id="panel-enquiries" class="panel" aria-label="Customer enquiries">
+        <div class="toolbar">
+          <div>
+            <label for="search-input">Search enquiries</label>
+            <input id="search-input" type="search" placeholder="Search by name, email, phone, subject, or message...">
+          </div>
+          <div>
+            <label for="status-filter">Filter by status</label>
+            <select id="status-filter">
+              <option value="">All statuses</option>
+              {% for st in allowed_statuses %}
+              <option value="{{ st }}">{{ st.replace('_', ' ').title() }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="service-filter">Filter by service</label>
+            <select id="service-filter">
+              <option value="">All services</option>
+              {% for svc in allowed_services %}
+              <option value="{{ svc }}">{{ svc.title() }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button id="reset-filters-btn" class="btn btn-outline btn-sm" type="button">Reset</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Visitor</th>
+                <th>Subject &amp; Service</th>
+                <th>Message</th>
+                <th>Received</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="enquiries-tbody"></tbody>
+          </table>
+        </div>
+        <div id="enquiries-empty" class="empty-state" hidden>No enquiries match your current search or filters.</div>
+      </section>
+
+      <!-- 2. Registered Users Panel -->
+      <section id="panel-users" class="panel" aria-label="Registered users" hidden>
+        <div class="toolbar" style="grid-template-columns:1fr auto">
+          <div>
+            <label for="user-search-input">Search registered users</label>
+            <input id="user-search-input" type="search" placeholder="Search by full name, email, or phone...">
+          </div>
+          <button id="refresh-users-btn" class="btn btn-outline btn-sm" type="button">Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Registered</th>
+                <th>Role / Access</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+        <div id="users-empty" class="empty-state" hidden>No registered users found yet.</div>
+      </section>
+
+      <!-- 3. Portfolio Projects Panel -->
+      <section id="panel-projects" class="panel" aria-label="Portfolio project management" hidden>
+        <div class="split-admin-layout">
+          <div>
+            <h2 id="project-form-title" style="font-size:1.3rem">Add Portfolio Project</h2>
+            <form id="project-form">
+              <input type="hidden" id="project-id" value="">
+              <div class="form-group">
+                <label for="project-title">Project Title *</label>
+                <input id="project-title" type="text" required placeholder="e.g. Local Clinic Website Demonstration">
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="project-category">Category *</label>
+                  <select id="project-category" required>
+                    <option value="Web Platform">Web Platform</option>
+                    <option value="Website">Website</option>
+                    <option value="Landing Page">Landing Page</option>
+                    <option value="AI Solution">AI Solution</option>
+                    <option value="Digital Marketing">Digital Marketing</option>
+                    <option value="Automation">Automation</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="project-status">Project Status *</label>
+                  <select id="project-status" required>
+                    {% for ps in allowed_project_statuses %}
+                    <option value="{{ ps }}">{{ ps.replace('_', ' ').title() }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="project-description">Description *</label>
+                <textarea id="project-description" required placeholder="Summarize the challenge, solution built, and verified result..."></textarea>
+              </div>
+              <div class="form-group">
+                <label for="project-technologies">Technologies Used (comma-separated)</label>
+                <input id="project-technologies" type="text" placeholder="HTML5, CSS3, Python, Flask">
+              </div>
+              <div class="form-group">
+                <label for="project-image">Project Image Path / Preview</label>
+                <input id="project-image" type="text" value="images/project-proofdesk.jpg">
+                <div class="upload-row">
+                  <input id="project-image-file" type="file" accept=".png,.jpg,.jpeg,.webp,.svg">
+                  <button id="upload-project-img-btn" class="btn btn-outline btn-sm" type="button">Upload Image</button>
+                </div>
+                <img id="project-image-preview" class="preview-thumb-mini" src="/images/project-proofdesk.jpg" alt="Project preview">
+              </div>
+              <div class="form-group">
+                <label for="project-url">Project URL (optional)</label>
+                <input id="project-url" type="text" placeholder="https://example.com">
+              </div>
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input id="project-published" type="checkbox" checked>
+                  Publish on website
+                </label>
+              </div>
+              <div class="inline-actions">
+                <button class="btn btn-primary btn-sm" type="submit" id="project-submit-btn">Save Project</button>
+                <button class="btn btn-outline btn-sm" type="button" id="project-cancel-btn" hidden>Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <h2 style="font-size:1.3rem">Saved Projects</h2>
+            <div id="projects-admin-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Client Testimonials Panel -->
+      <section id="panel-testimonials" class="panel" aria-label="Client testimonial management" hidden>
+        <div class="split-admin-layout">
+          <div>
+            <h2 id="testimonial-form-title" style="font-size:1.3rem">Add Client Testimonial</h2>
+            <form id="testimonial-form">
+              <input type="hidden" id="testimonial-id" value="">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="review-client-name">Client Name *</label>
+                  <input id="review-client-name" type="text" required placeholder="Verified client name">
+                </div>
+                <div class="form-group">
+                  <label for="review-designation">Client Designation</label>
+                  <input id="review-designation" type="text" placeholder="e.g. Founder / Owner">
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="review-company">Company Name</label>
+                  <input id="review-company" type="text" placeholder="Client business name">
+                </div>
+                <div class="form-group">
+                  <label for="review-rating">Rating (1-5) *</label>
+                  <select id="review-rating" required>
+                    <option value="5">5 - Excellent</option>
+                    <option value="4">4 - Very Good</option>
+                    <option value="3">3 - Good</option>
+                    <option value="2">2 - Fair</option>
+                    <option value="1">1 - Poor</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="review-feedback">Client Feedback *</label>
+                <textarea id="review-feedback" required placeholder="Enter genuine verified client feedback..."></textarea>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="review-date">Review Date</label>
+                  <input id="review-date" type="date">
+                </div>
+                <div class="form-group">
+                  <label for="review-photo-url">Client Photo URL (optional)</label>
+                  <input id="review-photo-url" type="text" placeholder="images/uploads/...">
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="upload-row">
+                  <input id="review-photo-file" type="file" accept=".png,.jpg,.jpeg,.webp,.svg">
+                  <button id="upload-review-photo-btn" class="btn btn-outline btn-sm" type="button">Upload Client Photo</button>
+                </div>
+              </div>
+              <div class="form-group" style="display:flex;gap:1.25rem;flex-wrap:wrap">
+                <label class="checkbox-label">
+                  <input id="review-approved" type="checkbox">
+                  Approved (verified)
+                </label>
+                <label class="checkbox-label">
+                  <input id="review-published" type="checkbox">
+                  Published on website
+                </label>
+              </div>
+              <div class="inline-actions">
+                <button class="btn btn-primary btn-sm" type="submit">Save Testimonial</button>
+                <button class="btn btn-outline btn-sm" type="button" id="testimonial-cancel-btn" hidden>Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <h2 style="font-size:1.3rem">Client Reviews</h2>
+            <div id="testimonials-admin-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Company Branding Panel -->
+      <section id="panel-branding" class="panel" aria-label="Company branding management" hidden>
+        <h2 style="font-size:1.3rem">Company Branding &amp; Public Contact Settings</h2>
+        <p class="lead" style="font-size:0.95rem;margin-bottom:1.25rem">Update public branding text and contact details displayed across the website.</p>
+        <form id="branding-form" style="max-width:760px">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="brand-company-name">Official Company Name *</label>
+              <input id="brand-company-name" type="text" required value="AGENTIX LABS">
+            </div>
+            <div class="form-group">
+              <label for="brand-email">Public Contact Email *</label>
+              <input id="brand-email" type="email" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="brand-tagline">Company Tagline *</label>
+            <input id="brand-tagline" type="text" required value="POWERING WITH AI">
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="brand-phone">Public Contact Phone *</label>
+              <input id="brand-phone" type="text" required>
+            </div>
+            <div class="form-group">
+              <label for="brand-address">Office Address / City</label>
+              <input id="brand-address" type="text">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="brand-instagram">Instagram URL</label>
+            <input id="brand-instagram" type="url" placeholder="https://www.instagram.com/agentix_labs...">
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">Save Branding Settings</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const CSRF_TOKEN = {{ csrf_token | tojson }};
+      const STATUSES = {{ allowed_statuses | tojson }};
+
+      const feedback = document.getElementById("admin-feedback");
+      const tbody = document.getElementById("enquiries-tbody");
+      const emptyBox = document.getElementById("enquiries-empty");
+      const searchInput = document.getElementById("search-input");
+      const statusFilter = document.getElementById("status-filter");
+      const serviceFilter = document.getElementById("service-filter");
+      const resetFiltersBtn = document.getElementById("reset-filters-btn");
+
+      const usersTbody = document.getElementById("users-tbody");
+      const usersEmpty = document.getElementById("users-empty");
+      const userSearchInput = document.getElementById("user-search-input");
+      const refreshUsersBtn = document.getElementById("refresh-users-btn");
+
+      const projectForm = document.getElementById("project-form");
+      const projectListEl = document.getElementById("projects-admin-list");
+      const projectFormTitle = document.getElementById("project-form-title");
+      const projectCancelBtn = document.getElementById("project-cancel-btn");
+      const projectImageInput = document.getElementById("project-image");
+      const projectImagePreview = document.getElementById("project-image-preview");
+
+      const testimonialForm = document.getElementById("testimonial-form");
+      const testimonialListEl = document.getElementById("testimonials-admin-list");
+      const testimonialFormTitle = document.getElementById("testimonial-form-title");
+      const testimonialCancelBtn = document.getElementById("testimonial-cancel-btn");
+
+      const brandingForm = document.getElementById("branding-form");
+
+      let cachedProjects = [];
+      let cachedTestimonials = [];
+
+      function showFeedback(message, isError) {
+        feedback.hidden = false;
+        feedback.className = "form-status " + (isError ? "error" : "success");
+        feedback.textContent = message;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "-";
+        const d = new Date(iso);
+        return isNaN(d.getTime()) ? iso : d.toLocaleString();
+      }
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach(function (b) {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          ["enquiries", "users", "projects", "testimonials", "branding"].forEach(function (name) {
+            document.getElementById("panel-" + name).hidden = target !== name;
+          });
+        });
+      });
+
+      // Image upload helper
+      async function uploadImageFile(fileInput, targetInput, previewEl) {
+        if (!fileInput.files || !fileInput.files[0]) {
+          showFeedback("Choose an image file first.", true);
+          return;
+        }
+        const fd = new FormData();
+        fd.append("image", fileInput.files[0]);
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          headers: { "X-CSRF-Token": CSRF_TOKEN },
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showFeedback(data.error || "Image upload failed.", true);
+          return;
+        }
+        targetInput.value = data.url;
+        if (previewEl) previewEl.src = "/" + data.url.replace(/^\/+/, "");
+        fileInput.value = "";
+        showFeedback("Image uploaded successfully.", false);
+      }
+
+      document.getElementById("upload-project-img-btn").addEventListener("click", function () {
+        uploadImageFile(document.getElementById("project-image-file"), projectImageInput, projectImagePreview);
+      });
+      projectImageInput.addEventListener("input", function () {
+        const val = projectImageInput.value.trim();
+        if (val) projectImagePreview.src = val.startsWith("/") || val.startsWith("http") ? val : "/" + val;
+      });
+      document.getElementById("upload-review-photo-btn").addEventListener("click", function () {
+        uploadImageFile(document.getElementById("review-photo-file"), document.getElementById("review-photo-url"), null);
+      });
+
+      // ---------- 1. Enquiries ----------
+      async function loadEnquiries() {
+        const params = new URLSearchParams();
+        if (searchInput.value.trim()) params.set("q", searchInput.value.trim());
+        if (statusFilter.value) params.set("status", statusFilter.value);
+        if (serviceFilter.value) params.set("service", serviceFilter.value);
+
+        const res = await fetch("/api/admin/enquiries?" + params.toString());
+        if (res.status === 401) { location.href = "/admin/login"; return; }
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showFeedback(data.error || "Failed to load enquiries.", true);
+          return;
+        }
+
+        const c = data.counts || {};
+        document.getElementById("stat-total").textContent = c.total || 0;
+
+        if (!data.enquiries.length) {
+          tbody.innerHTML = "";
+          emptyBox.hidden = false;
+          return;
+        }
+
+        emptyBox.hidden = true;
+        tbody.innerHTML = data.enquiries.map(function (enq) {
+          const options = STATUSES.map(function (st) {
+            const label = st.replace("_", " ").replace(/\b\w/g, function (m) { return m.toUpperCase(); });
+            return '<option value="' + st + '"' + (enq.status === st ? " selected" : "") + ">" + label + "</option>";
+          }).join("");
+
+          return (
+            "<tr>" +
+            "<td><strong>" + escapeHtml(enq.name) + "</strong><br>" +
+            "<small>" + escapeHtml(enq.email) + "</small><br>" +
+            "<small>" + escapeHtml(enq.phone) + "</small></td>" +
+            "<td><strong>" + escapeHtml(enq.subject || "-") + "</strong><br>" +
+            '<span class="tag">' + escapeHtml(enq.service) + "</span></td>" +
+            "<td>" + escapeHtml(enq.message) + "</td>" +
+            "<td><small>" + escapeHtml(formatDate(enq.created_at)) + "</small></td>" +
+            '<td><span class="badge badge--' + escapeHtml(enq.status) + '">' + escapeHtml(enq.status.replace("_", " ")) + "</span><br>" +
+            '<select class="status-select" data-enquiry-id="' + enq.id + '">' + options + "</select></td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      tbody.addEventListener("change", async function (event) {
+        const select = event.target.closest(".status-select");
+        if (!select) return;
+        const id = select.dataset.enquiryId;
+
+        const res = await fetch("/api/admin/enquiries/" + id, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF_TOKEN },
+          body: JSON.stringify({ status: select.value })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showFeedback(data.error || "Unable to update enquiry status.", true);
+          return;
+        }
+        showFeedback("Enquiry #" + id + " status updated to '" + select.value.replace("_", " ") + "'.", false);
+        loadEnquiries();
+      });
+
+      let searchTimer = null;
+      searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadEnquiries, 220);
+      });
+      statusFilter.addEventListener("change", loadEnquiries);
+      serviceFilter.addEventListener("change", loadEnquiries);
+      resetFiltersBtn.addEventListener("click", function () {
+        searchInput.value = "";
+        statusFilter.value = "";
+        serviceFilter.value = "";
+        loadEnquiries();
+      });
+
+      // ---------- 2. Registered Users ----------
+      async function loadUsers() {
+        const params = new URLSearchParams();
+        if (userSearchInput.value.trim()) params.set("q", userSearchInput.value.trim());
+
+        const res = await fetch("/api/admin/users?" + params.toString());
+        if (res.status === 401) { location.href = "/admin/login"; return; }
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showFeedback(data.error || "Failed to load registered users.", true);
+          return;
+        }
+
+        document.getElementById("stat-users").textContent = data.users.length;
+        if (!data.users.length) {
+          usersTbody.innerHTML = "";
+          usersEmpty.hidden = false;
+          return;
+        }
+
+        usersEmpty.hidden = true;
+        usersTbody.innerHTML = data.users.map(function (u) {
+          const roles = ["user", "verified_client", "suspended"].map(function (r) {
+            return '<option value="' + r + '"' + ((u.role || "user") === r ? " selected" : "") + ">" + r.replace("_", " ") + "</option>";
+          }).join("");
+          return (
+            "<tr>" +
+            "<td><strong>" + escapeHtml(u.full_name) + "</strong></td>" +
+            "<td>" + escapeHtml(u.email) + "</td>" +
+            "<td>" + escapeHtml(u.phone || "-") + "</td>" +
+            "<td><small>" + escapeHtml(formatDate(u.created_at)) + "</small></td>" +
+            '<td><select class="status-select user-role-select" data-user-id="' + escapeHtml(u.id) + '">' + roles + "</select></td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      usersTbody.addEventListener("change", async function (event) {
+        const sel = event.target.closest(".user-role-select");
+        if (!sel) return;
+        const res = await fetch("/api/admin/users/" + encodeURIComponent(sel.dataset.userId), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF_TOKEN },
+          body: JSON.stringify({ role: sel.value })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showFeedback(data.error || "Failed to update user role.", true);
+          return;
+        }
+        showFeedback("User role updated to '" + sel.value + "'.", false);
+      });
+
+      let userTimer = null;
+      userSearchInput.addEventListener("input", function () {
+        clearTimeout(userTimer);
+        userTimer = setTimeout(loadUsers, 220);
+      });
+      refreshUsersBtn.addEventListener("click", loadUsers);
+
+      // ---------- 3. Portfolio Projects ----------
+      function resetProjectForm() {
+        document.getElementById("project-id").value = "";
+        projectForm.reset();
+        projectImageInput.value = "images/preview-website.svg";
+        projectImagePreview.src = "/images/preview-website.svg";
+        document.getElementById("project-status").value = "demonstration";
+        document.getElementById("project-published").checked = true;
+        projectFormTitle.textContent = "Add Portfolio Project";
+        projectCancelBtn.hidden = true;
+      }
+
+      async function loadProjects() {
+        const res = await fetch("/api/admin/projects");
+        if (res.status === 401) { location.href = "/admin/login"; return; }
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showFeedback(data.error || "Failed to load projects.", true);
+          return;
+        }
+        cachedProjects = data.projects;
+        document.getElementById("stat-projects").textContent = cachedProjects.length;
+
+        if (!cachedProjects.length) {
+          projectListEl.innerHTML = '<div class="empty-state">No portfolio projects saved yet. Add demonstration or verified client projects using the form.</div>';
+          return;
+        }
+
+        projectListEl.innerHTML = cachedProjects.map(function (p) {
+          const techs = (p.technologies || []).map(function (t) {
+            return '<span class="tag tag--tech">' + escapeHtml(t) + "</span>";
+          }).join(" ");
+          return (
+            '<div class="admin-item-card">' +
+            '<div class="admin-item-head">' +
+            '<div><span class="tag">' + escapeHtml(p.category) + "</span> " +
+            '<span class="badge badge--' + escapeHtml(p.status) + '">' + escapeHtml(p.status.replace("_", " ")) + "</span> " +
+            '<span class="badge ' + (p.is_published ? "badge--published" : "badge--draft") + '">' + (p.is_published ? "Published" : "Unpublished") + "</span>" +
+            '<h3 style="margin-top:0.4rem">' + escapeHtml(p.title) + "</h3></div>" +
+            "</div>" +
+            "<p>" + escapeHtml(p.description) + "</p>" +
+            "<small style='color:var(--muted)'>Created: " + escapeHtml(formatDate(p.created_at)) + "</small>" +
+            (techs ? '<div class="tag-row" style="margin-top:0.5rem">' + techs + "</div>" : "") +
+            '<div class="inline-actions">' +
+            '<button class="btn btn-outline btn-sm" type="button" data-edit-project="' + p.id + '">Edit</button>' +
+            '<button class="btn btn-outline btn-sm" type="button" data-toggle-project="' + p.id + '">' + (p.is_published ? "Unpublish" : "Publish") + "</button>" +
+            '<button class="btn btn-outline btn-sm btn-danger" type="button" data-delete-project="' + p.id + '">Delete</button>' +
+            "</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      projectForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const id = document.getElementById("project-id").value;
+        const payload = {
+          title: document.getElementById("project-title").value.trim(),
+          category: document.getElementById("project-category").value,
+          status: document.getElementById("project-status").value,
+          description: document.getElementById("project-description").value.trim(),
+          technologies: document.getElementById("project-technologies").value.trim(),
+          image_url: projectImageInput.value.trim(),
+          project_url: document.getElementById("project-url").value.trim(),
+          is_published: document.getElementById("project-published").checked
+        };
+
+        const res = await fetch(id ? "/api/admin/projects/" + id : "/api/admin/projects", {
+          method: id ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF_TOKEN },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          const msg = data.errors ? Object.values(data.errors).join(" ") : (data.error || "Unable to save project.");
+          showFeedback(msg, true);
+          return;
+        }
+        showFeedback(id ? "Project updated successfully." : "Project added successfully.", false);
+        resetProjectForm();
+        loadProjects();
+      });
+
+      projectListEl.addEventListener("click", async function (event) {
+        const editBtn = event.target.closest("[data-edit-project]");
+        if (editBtn) {
+          const proj = cachedProjects.find(function (p) { return String(p.id) === editBtn.dataset.editProject; });
+          if (!proj) return;
+          document.getElementById("project-id").value = proj.id;
+          document.getElementById("project-title").value = proj.title;
+          document.getElementById("project-category").value = proj.category;
+          document.getElementById("project-status").value = proj.status || "demonstration";
+          document.getElementById("project-description").value = proj.description;
+          document.getElementById("project-technologies").value = proj.technologies_raw || "";
+          projectImageInput.value = proj.image_url || "images/preview-website.svg";
+          projectImagePreview.src = "/" + (proj.image_url || "images/preview-website.svg").replace(/^\/+/, "");
+          document.getElementById("project-url").value = proj.project_url || "";
+          document.getElementById("project-published").checked = Boolean(proj.is_published);
+          projectFormTitle.textContent = "Edit Portfolio Project";
+          projectCancelBtn.hidden = false;
+          projectForm.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+
+        const toggleBtn = event.target.closest("[data-toggle-project]");
+        if (toggleBtn) {
+          const proj = cachedProjects.find(function (p) { return String(p.id) === toggleBtn.dataset.toggleProject; });
+          if (!proj) return;
+          const res = await fetch("/api/admin/projects/" + proj.id, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF_TOKEN },
+            body: JSON.stringify({ is_published: !proj.is_published })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) { showFeedback(data.error || "Unable to update project.", true); return; }
+          showFeedback("Project visibility updated.", false);
+          loadProjects();
+          return;
+        }
+
+        const delBtn = event.target.closest("[data-delete-project]");
+        if (delBtn) {
+          const res = await fetch("/api/admin/projects/" + delBtn.dataset.deleteProject, {
+            method: "DELETE",
+            headers: { "X-CSRF-Token": CSRF_TOKEN }
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) { showFeedback(data.error || "Unable to delete project.", true); return; }
+          showFeedback("Project deleted.", false);
+          loadProjects();
+        }
+      });
+
+      projectCancelBtn.addEventListener("click", resetProjectForm);
+
+      // ---------- 4. Client Testimonials ----------
+      function resetTestimonialForm() {
+        document.getElementById("testimonial-id").value = "";
+        testimonialForm.reset();
+        document.getElementById("review-rating").value = "5";
+        document.getElementById("review-approved").checked = false;
+        document.getElementById("review-published").checked = false;
+        testimonialFormTitle.textContent = "Add Client Testimonial";
+        testimonialCancelBtn.hidden = true;
+      }
+
+      async function loadTestimonials() {
+        const res = await fetch("/api/admin/testimonials");
+        if (res.status === 401) { location.href = "/admin/login"; return; }
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showFeedback(data.error || "Failed to load testimonials.", true);
+          return;
+        }
+        cachedTestimonials = data.testimonials;
+        const pubCount = cachedTestimonials.filter(function (t) { return t.is_approved && t.is_published; }).length;
+        document.getElementById("stat-reviews").textContent = pubCount;
+
+        if (!cachedTestimonials.length) {
+          testimonialListEl.innerHTML = '<div class="empty-state">No client testimonials added yet. Public website displays: "Client testimonials coming soon."</div>';
+          return;
+        }
+
+        testimonialListEl.innerHTML = cachedTestimonials.map(function (t) {
+          const meta = [t.client_designation, t.company_name].filter(Boolean).join(", ");
+          return (
+            '<div class="admin-item-card">' +
+            '<div class="admin-item-head">' +
+            '<div><span class="tag">Rating: ' + t.rating + '/5</span> ' +
+            '<span class="badge ' + (t.is_approved ? "badge--resolved" : "badge--new") + '">' + (t.is_approved ? "Approved" : "Pending Approval") + "</span> " +
+            '<span class="badge ' + (t.is_published ? "badge--published" : "badge--draft") + '">' + (t.is_published ? "Published" : "Unpublished") + "</span>" +
+            '<h3 style="margin-top:0.4rem">' + escapeHtml(t.client_name) + "</h3>" +
+            (meta ? '<small style="color:var(--muted)">' + escapeHtml(meta) + "</small>" : "") +
+            "</div></div>" +
+            "<p>\"" + escapeHtml(t.feedback) + "\"</p>" +
+            '<small style="color:var(--muted)">Review Date: ' + escapeHtml(t.review_date || "-") + "</small>" +
+            '<div class="inline-actions">' +
+            '<button class="btn btn-outline btn-sm" type="button" data-edit-review="' + t.id + '">Edit</button>' +
+            '<button class="btn btn-outline btn-sm" type="button" data-approve-review="' + t.id + '">' + (t.is_approved ? "Unapprove" : "Approve") + "</button>" +
+            '<button class="btn btn-outline btn-sm" type="button" data-publish-review="' + t.id + '">' + (t.is_published ? "Unpublish" : "Publish") + "</button>" +
+            '<button class="btn btn-outline btn-sm btn-danger" type="button" data-delete-review="' + t.id + '">Delete</button>' +
+            "</div></div>"
+          );
+        }).join("");
+      }
+
+      testimonialForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const id = document.getElementById("testimonial-id").value;
+        const payload = {
+          client_name: document.getElementById("review-client-name").value.trim(),
+          client_designation: document.getElementById("review-designation").value.trim(),
+          company_name: document.getElementById("review-company").value.trim(),
+          rating: Number(document.getElementById("review-rating").value),
+          feedback: document.getElementById("review-feedback").value.trim(),
+          review_date: document.getElementById("review-date").value,
+          client_photo_url: document.getElementById("review-photo-url").value.trim(),
+          is_approved: document.getElementById("review-approved").checked,
+          is_published: document.getElementById("review-published").checked
+        };
+
+        const res = await fetch(id ? "/api/admin/testimonials/" + id : "/api/admin/testimonials", {
+          method: id ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF_TOKEN },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          const msg = data.errors ? Object.values(data.errors).join(" ") : (data.error || "Unable to save testimonial.");
+          showFeedback(msg, true);
+          return;
+        }
+        showFeedback(id ? "Testimonial updated." : "Testimonial saved.", false);
+        resetTestimonialForm();
+        loadTestimonials();
+      });
+
+      testimonialListEl.addEventListener("click", async function (event) {
+        const editBtn = event.target.closest("[data-edit-review]");
+        if (editBtn) {
+          const rev = cachedTestimonials.find(function (t) { return String(t.id) === editBtn.dataset.editReview; });
+          if (!rev) return;
+          document.getElementById("testimonial-id").value = rev.id;
+          document.getElementById("review-client-name").value = rev.client_name;
+          document.getElementById("review-designation").value = rev.client_designation || "";
+          document.getElementById("review-company").value = rev.company_name || "";
+          document.getElementById("review-rating").value = String(rev.rating || 5);
+          document.getElementById("review-feedback").value = rev.feedback;
+          document.getElementById("review-date").value = rev.review_date || "";
+          document.getElementById("review-photo-url").value = rev.client_photo_url || "";
+          document.getElementById("review-approved").checked = Boolean(rev.is_approved);
+          document.getElementById("review-published").checked = Boolean(rev.is_published);
+          testimonialFormTitle.textContent = "Edit Client Testimonial";
+          testimonialCancelBtn.hidden = false;
+          testimonialForm.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+
+        const appBtn = event.target.closest("[data-approve-review]");
+        if (appBtn) {
+          const rev = cachedTestimonials.find(function (t) { return String(t.id) === appBtn.dataset.approveReview; });
+          if (!rev) return;
+          const res = await fetch("/api/admin/testimonials/" + rev.id, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF_TOKEN },
+            body: JSON.stringify({ is_approved: !rev.is_approved })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) { showFeedback(data.error || "Update failed.", true); return; }
+          showFeedback("Testimonial approval updated.", false);
+          loadTestimonials();
+          return;
+        }
+
+        const pubBtn = event.target.closest("[data-publish-review]");
+        if (pubBtn) {
+          const rev = cachedTestimonials.find(function (t) { return String(t.id) === pubBtn.dataset.publishReview; });
+          if (!rev) return;
+          const res = await fetch("/api/admin/testimonials/" + rev.id, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF_TOKEN },
+            body: JSON.stringify({ is_published: !rev.is_published })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) { showFeedback(data.error || "Publish toggle failed.", true); return; }
+          showFeedback("Testimonial visibility updated.", false);
+          loadTestimonials();
+          return;
+        }
+
+        const delBtn = event.target.closest("[data-delete-review]");
+        if (delBtn) {
+          const res = await fetch("/api/admin/testimonials/" + delBtn.dataset.deleteReview, {
+            method: "DELETE",
+            headers: { "X-CSRF-Token": CSRF_TOKEN }
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) { showFeedback(data.error || "Unable to delete testimonial.", true); return; }
+          showFeedback("Testimonial deleted.", false);
+          loadTestimonials();
+        }
+      });
+
+      testimonialCancelBtn.addEventListener("click", resetTestimonialForm);
+
+      // ---------- 5. Company Branding ----------
+      async function loadBranding() {
+        const res = await fetch("/api/admin/branding");
+        if (res.status === 401) { location.href = "/admin/login"; return; }
+        const data = await res.json();
+        if (!res.ok || !data.ok) return;
+        const b = data.branding;
+        document.getElementById("brand-company-name").value = b.company_name || "AGENTIX LABS";
+        document.getElementById("brand-tagline").value = b.tagline || "POWERING WITH AI";
+        document.getElementById("brand-email").value = b.contact_email || "";
+        document.getElementById("brand-phone").value = b.contact_phone || "";
+        document.getElementById("brand-address").value = b.office_address || "";
+        document.getElementById("brand-instagram").value = b.instagram_url || "";
+      }
+
+      brandingForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const payload = {
+          company_name: document.getElementById("brand-company-name").value.trim(),
+          tagline: document.getElementById("brand-tagline").value.trim(),
+          contact_email: document.getElementById("brand-email").value.trim(),
+          contact_phone: document.getElementById("brand-phone").value.trim(),
+          office_address: document.getElementById("brand-address").value.trim(),
+          instagram_url: document.getElementById("brand-instagram").value.trim()
+        };
+        const res = await fetch("/api/admin/branding", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF_TOKEN },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          const msg = data.errors ? Object.values(data.errors).join(" ") : (data.error || "Failed to save branding.");
+          showFeedback(msg, true);
+          return;
+        }
+        showFeedback("Company branding settings saved.", false);
+      });
+
+      loadEnquiries();
+      loadUsers();
+      loadProjects();
+      loadTestimonials();
+      loadBranding();
+    })();
+  </script>
+</body>
+</html>

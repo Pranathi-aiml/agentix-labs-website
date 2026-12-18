@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In | Agentix Labs</title>
+  <meta name="description" content="Sign in to your Agentix Labs client account.">
+  <meta name="theme-color" content="#064CC5">
+  <link rel="icon" href="/{{ brand_assets.favicon_url }}" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="auth-section">
+    <div class="container auth-container">
+      <section class="auth-card" aria-labelledby="login-heading">
+        <a class="auth-brand-link" href="/" aria-label="Agentix Labs home">
+          <img src="/{{ brand_assets.logo_dark_url }}" alt="Agentix Labs">
+        </a>
+        <span class="eyebrow">Client Portal</span>
+        <h1 id="login-heading" style="font-size:1.75rem">Sign in to your account</h1>
+        <p class="lead" style="font-size:0.96rem;margin-bottom:1.25rem">Powering with AI — Access your profile and project enquiries.</p>
+
+        {% if not supabase_configured %}
+        <div class="notice" style="margin-bottom:1.25rem;font-size:0.88rem">
+          <strong>Local development mode:</strong> Supabase credentials are not configured yet. Sign in uses local SQLite accounts.
+        </div>
+        {% endif %}
+
+        <div id="login-status" class="form-status" role="status" aria-live="polite" hidden></div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com">
+          </div>
+          <div class="form-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem">
+              <label for="password" style="margin-bottom:0">Password *</label>
+              <button id="toggle-forgot-btn" class="inline-link" type="button" style="background:none;border:0;padding:0;font:inherit;font-size:0.86rem;cursor:pointer">Forgot password?</button>
+            </div>
+            <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Your password">
+          </div>
+          <button id="login-submit-btn" class="btn btn-primary" type="submit" style="width:100%">Sign In</button>
+        </form>
+
+        <form id="forgot-form" style="margin-top:1.25rem;padding-top:1.15rem;border-top:1px solid var(--line)" hidden novalidate>
+          <h2 style="font-size:1.08rem;margin-bottom:0.35rem">Reset your password</h2>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:0.9rem">Enter your registered email address to receive a password reset link.</p>
+          <div class="form-group">
+            <label for="forgot-email">Account email *</label>
+            <input id="forgot-email" type="email" autocomplete="email" required placeholder="you@company.com">
+          </div>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap">
+            <button id="forgot-submit-btn" class="btn btn-primary btn-sm" type="submit">Send Reset Link</button>
+            <button id="forgot-cancel-btn" class="btn btn-outline btn-sm" type="button">Cancel</button>
+          </div>
+        </form>
+
+        <div id="resend-wrap" style="margin-top:0.9rem" hidden>
+          <button id="resend-btn" class="btn btn-outline btn-sm" type="button" style="width:100%">Resend verification email</button>
+        </div>
+
+        <div class="auth-footer-links">
+          <span>New to Agentix Labs? <a href="/register">Create account</a></span>
+          <a href="/admin/login">Admin / Staff Login</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/script.js" defer></script>
+  <script>
+    (function () {
+      "use strict";
+      const form = document.getElementById("login-form");
+      const statusBox = document.getElementById("login-status");
+      const submitBtn = document.getElementById("login-submit-btn");
+      const resendWrap = document.getElementById("resend-wrap");
+      const resendBtn = document.getElementById("resend-btn");
+
+      const forgotForm = document.getElementById("forgot-form");
+      const toggleForgotBtn = document.getElementById("toggle-forgot-btn");
+      const forgotCancelBtn = document.getElementById("forgot-cancel-btn");
+      const forgotEmailInput = document.getElementById("forgot-email");
+      const forgotSubmitBtn = document.getElementById("forgot-submit-btn");
+
+      toggleForgotBtn.addEventListener("click", function () {
+        forgotForm.hidden = !forgotForm.hidden;
+        if (!forgotForm.hidden && form.email.value.trim()) {
+          forgotEmailInput.value = form.email.value.trim();
+        }
+      });
+
+      forgotCancelBtn.addEventListener("click", function () {
+        forgotForm.hidden = true;
+      });
+
+      forgotForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const email = forgotEmailInput.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          statusBox.hidden = false;
+          statusBox.className = "form-status error";
+          statusBox.textContent = "Please enter a valid email address for password reset.";
+          return;
+        }
+        forgotSubmitBtn.disabled = true;
+        try {
+          const res = await fetch("/api/auth/forgot-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email })
+          });
+          const data = await res.json().catch(function () { return {}; });
+          statusBox.hidden = false;
+          statusBox.className = "form-status " + (res.ok && data.ok ? "success" : "error");
+          statusBox.textContent = data.message || data.error || "Password reset request processed.";
+          if (res.ok && data.ok) forgotForm.hidden = true;
+        } catch (_e) {
+          statusBox.hidden = false;
+          statusBox.className = "form-status error";
+          statusBox.textContent = "Unable to connect to server.";
+        } finally {
+          forgotSubmitBtn.disabled = false;
+        }
+      });
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        resendWrap.hidden = true;
+        const email = form.email.value.trim();
+        const password = form.password.value;
+
+        if (!email || !password) {
+          statusBox.hidden = false;
+          statusBox.className = "form-status error";
+          statusBox.textContent = "Please enter your email and password.";
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing in...";
+        try {
+          const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email, password: password })
+          });
+          const data = await res.json().catch(function () { return {}; });
+          if (res.ok && data.ok) {
+            statusBox.hidden = false;
+            statusBox.className = "form-status success";
+            statusBox.textContent = "Signed in! Redirecting to dashboard...";
+            location.href = data.redirect || "/dashboard";
+            return;
+          }
+          statusBox.hidden = false;
+          statusBox.className = "form-status error";
+          statusBox.textContent = data.error || "Sign in failed.";
+          if (data.needs_verification) {
+            resendWrap.hidden = false;
+          }
+        } catch (_e) {
+          statusBox.hidden = false;
+          statusBox.className = "form-status error";
+          statusBox.textContent = "Unable to connect to server.";
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In";
+        }
+      });
+
+      resendBtn.addEventListener("click", async function () {
+        const email = form.email.value.trim();
+        const res = await fetch("/api/auth/resend-verification", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email })
+        });
+        const data = await res.json().catch(function () { return {}; });
+        statusBox.hidden = false;
+        statusBox.className = "form-status " + (res.ok && data.ok ? "success" : "error");
+        statusBox.textContent = data.message || data.error || "Request processed.";
+      });
+    })();
+  </script>
+</body>
+</html>

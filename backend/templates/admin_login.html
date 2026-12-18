@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin &amp; Staff Login | Agentix Labs</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#064CC5">
+  <link rel="icon" href="/{{ brand_assets.favicon_url }}" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="auth-section" style="min-height:100vh">
+    <div class="container auth-container">
+      <section class="auth-card" aria-labelledby="login-heading">
+        <a class="auth-brand-link" href="/" aria-label="Agentix Labs home">
+          <img src="/{{ brand_assets.logo_dark_url }}" alt="Agentix Labs">
+        </a>
+
+        <span class="eyebrow">Employee &amp; Admin Portal</span>
+        <h1 id="login-heading" style="font-size:1.75rem">Sign in to dashboard</h1>
+        <p class="lead" style="font-size:0.96rem;margin-bottom:1.4rem">Powering with AI — Manage users, enquiries, projects, testimonials, and branding.</p>
+
+        {% if error %}
+        <div class="form-status error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" action="/admin/login">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%">Sign In</button>
+        </form>
+
+        <div class="auth-footer-links">
+          <a href="/">Return to Agentix Labs website</a>
+          <a href="/login">Client Login</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

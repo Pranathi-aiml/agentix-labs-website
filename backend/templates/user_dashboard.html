@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Client Dashboard | Agentix Labs</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#064CC5">
+  <link rel="icon" href="/{{ brand_assets.favicon_url }}" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem">
+        <div>
+          <span class="eyebrow">Client Dashboard</span>
+          <h1>Your Agentix Labs Profile</h1>
+          <p class="lead">Signed in as <strong>{{ user_email }}</strong></p>
+        </div>
+        <form method="post" action="/logout" style="margin:0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-outline btn-sm" type="submit">Log Out</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container contact-layout">
+        <div class="contact-panel">
+          <h2>Profile Details</h2>
+          <div id="profile-status" class="form-status" role="status" aria-live="polite" hidden></div>
+          <form id="profile-form" novalidate>
+            <div class="form-group">
+              <label for="profile_full_name">Full name *</label>
+              <input id="profile_full_name" name="full_name" type="text" required>
+            </div>
+            <div class="form-group">
+              <label for="profile_email">Email address</label>
+              <input id="profile_email" name="email" type="email" disabled>
+            </div>
+            <div class="form-group">
+              <label for="profile_phone">Phone number</label>
+              <input id="profile_phone" name="phone" type="tel" placeholder="+91 98765 43210">
+            </div>
+            <button id="save-profile-btn" class="btn btn-primary" type="submit">Update Profile</button>
+          </form>
+        </div>
+
+        <aside class="contact-aside">
+          <h2>Account Information</h2>
+          <ul class="contact-list">
+            <li><strong>Account ID:</strong> <span id="meta-id">Loading...</span></li>
+            <li><strong>Role:</strong> <span id="meta-role">-</span></li>
+            <li><strong>Member since:</strong> <span id="meta-created">-</span></li>
+            <li><strong>Storage:</strong> <span id="meta-source">-</span></li>
+          </ul>
+          <a class="btn btn-outline btn-sm" href="/contact">Submit a Project Enquiry</a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/script.js" defer></script>
+  <script>
+    (function () {
+      "use strict";
+      const CSRF_TOKEN = {{ csrf_token | tojson }};
+      const statusBox = document.getElementById("profile-status");
+      const form = document.getElementById("profile-form");
+
+      async function loadProfile() {
+        const res = await fetch("/api/user/profile");
+        if (res.status === 401) { location.href = "/login"; return; }
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          statusBox.hidden = false;
+          statusBox.className = "form-status error";
+          statusBox.textContent = data.error || "Unable to load profile.";
+          return;
+        }
+        const p = data.profile;
+        document.getElementById("profile_full_name").value = p.full_name || "";
+        document.getElementById("profile_email").value = p.email || "";
+        document.getElementById("profile_phone").value = p.phone || "";
+        document.getElementById("meta-id").textContent = p.id || "-";
+        document.getElementById("meta-role").textContent = p.role || "user";
+        document.getElementById("meta-created").textContent = p.created_at ? new Date(p.created_at).toLocaleDateString() : "-";
+        document.getElementById("meta-source").textContent = data.source === "supabase" ? "Supabase (RLS)" : "Local SQLite";
+      }
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const res = await fetch("/api/user/profile", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF_TOKEN },
+          body: JSON.stringify({
+            full_name: document.getElementById("profile_full_name").value.trim(),
+            phone: document.getElementById("profile_phone").value.trim()
+          })
+        });
+        const data = await res.json().catch(function () { return {}; });
+        statusBox.hidden = false;
+        if (res.ok && data.ok) {
+          statusBox.className = "form-status success";
+          statusBox.textContent = data.message || "Profile updated.";
+          loadProfile();
+        } else {
+          statusBox.className = "form-status error";
+          statusBox.textContent = data.error || "Failed to update profile.";
+        }
+      });
+
+      loadProfile();
+    })();
+  </script>
+</body>
+</html>

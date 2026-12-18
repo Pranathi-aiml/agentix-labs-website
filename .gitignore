@@ -1,0 +1,30 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+
+# Python & Flask
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/.venv/
+instance/
+backend/instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Dependencies & builds
+node_modules/
+dist/
+
+# Logs and env
+*.log
+.env
+backend/.env
+.vercel
+agentic-labs-website.zip

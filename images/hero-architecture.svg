@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" width="560" height="420" role="img" aria-label="Agentix Labs AI platform overview showing connected web platform, translation engine, and AI chatbot">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EFF6FF"/>
+    </linearGradient>
+    <linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#064CC5"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <rect width="560" height="420" rx="20" fill="url(#bgGrad)" stroke="#DBEAFE" stroke-width="1.5"/>
+  <g stroke="#E2E8F0" stroke-width="1" stroke-opacity="0.65">
+    <path d="M0 84h560M0 168h560M0 252h560M0 336h560"/>
+    <path d="M112 0v420M224 0v420M336 0v420M448 0v420"/>
+  </g>
+
+  <!-- Subtle architectural connectors -->
+  <path d="M204 128 C252 128 252 210 296 210" fill="none" stroke="#93C5FD" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <path d="M204 290 C252 290 252 210 296 210" fill="none" stroke="#064CC5" stroke-width="2.5"/>
+  <path d="M416 210 L452 210" fill="none" stroke="#064CC5" stroke-width="2.5"/>
+  <circle cx="296" cy="210" r="5" fill="#064CC5"/>
+  <circle cx="452" cy="210" r="5" fill="#2563EB"/>
+
+  <!-- Module 1: ProofDesk / Web Platform -->
+  <rect x="28" y="54" width="194" height="132" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="28" y="54" width="194" height="30" rx="14" fill="#F8FAFC"/>
+  <rect x="28" y="72" width="194" height="12" fill="#F8FAFC"/>
+  <circle cx="46" cy="69" r="4" fill="#064CC5"/>
+  <circle cx="59" cy="69" r="4" fill="#93C5FD"/>
+  <circle cx="72" cy="69" r="4" fill="#CBD5E1"/>
+  <rect x="44" y="100" width="96" height="10" rx="5" fill="#0B1736"/>
+  <rect x="44" y="118" width="148" height="7" rx="3.5" fill="#94A3B8"/>
+  <rect x="44" y="132" width="122" height="7" rx="3.5" fill="#CBD5E1"/>
+  <rect x="44" y="152" width="84" height="20" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <rect x="56" y="159" width="60" height="6" rx="3" fill="#064CC5"/>
+
+  <!-- Module 2: Language Translation & Analytics -->
+  <rect x="28" y="222" width="194" height="138" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="44" y="240" width="88" height="9" rx="4.5" fill="#0B1736"/>
+  <rect x="44" y="262" width="162" height="32" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <rect x="56" y="274" width="94" height="8" rx="4" fill="#2563EB"/>
+  <rect x="44" y="304" width="162" height="38" rx="8" fill="#EFF6FF"/>
+  <path d="M58 330 L90 318 L122 325 L154 311 L192 316" fill="none" stroke="#064CC5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="154" cy="311" r="4" fill="#064CC5"/>
+
+  <!-- Center AI Hub -->
+  <rect x="296" y="134" width="126" height="152" rx="16" fill="url(#hubGrad)"/>
+  <rect x="318" y="156" width="38" height="38" rx="10" fill="#FFFFFF" fill-opacity="0.18"/>
+  <path d="M337 166v18M328 175h18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <rect x="318" y="208" width="82" height="10" rx="5" fill="#FFFFFF"/>
+  <rect x="318" y="226" width="64" height="7" rx="3.5" fill="#DBEAFE"/>
+  <rect x="318" y="246" width="82" height="22" rx="7" fill="#FFFFFF"/>
+  <rect x="330" y="254" width="58" height="6" rx="3" fill="#064CC5"/>
+
+  <!-- Output Verification Card -->
+  <rect x="452" y="156" width="82" height="108" rx="14" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="1.5"/>
+  <circle cx="493" cy="192" r="17" fill="#EFF6FF" stroke="#064CC5" stroke-width="2"/>
+  <path d="M486 192l5 5 10-10" fill="none" stroke="#064CC5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="468" y="222" width="50" height="8" rx="4" fill="#0B1736"/>
+  <rect x="474" y="236" width="38" height="6" rx="3" fill="#94A3B8"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" role="img" aria-label="ProofDesk document review and approval workspace interface">
+  <rect width="480" height="280" rx="12" fill="#EFF6FF"/>
+  <rect x="26" y="22" width="428" height="236" rx="12" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="1.5"/>
+  <rect x="26" y="22" width="428" height="36" rx="12" fill="#0B1736"/>
+  <rect x="26" y="46" width="428" height="12" fill="#0B1736"/>
+  <circle cx="48" cy="40" r="4.5" fill="#2563EB"/>
+  <circle cx="62" cy="40" r="4.5" fill="#60A5FA"/>
+  <circle cx="76" cy="40" r="4.5" fill="#94A3B8"/>
+  <rect x="48" y="76" width="156" height="12" rx="5" fill="#0B1736"/>
+  <rect x="48" y="98" width="192" height="8" rx="4" fill="#94A3B8"/>
+  <rect x="48" y="112" width="160" height="8" rx="4" fill="#CBD5E1"/>
+  <rect x="48" y="136" width="96" height="26" rx="7" fill="#064CC5"/>
+  <rect x="64" y="146" width="64" height="6" rx="3" fill="#FFFFFF"/>
+  <rect x="278" y="76" width="152" height="90" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <circle cx="310" cy="108" r="14" fill="#EFF6FF" stroke="#064CC5" stroke-width="2"/>
+  <path d="M304 108l4 4 9-9" fill="none" stroke="#064CC5" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="334" y="100" width="76" height="8" rx="4" fill="#0B1736"/>
+  <rect x="334" y="114" width="54" height="6" rx="3" fill="#94A3B8"/>
+  <rect x="294" y="138" width="120" height="12" rx="6" fill="#DBEAFE"/>
+  <rect x="48" y="184" width="122" height="52" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <rect x="180" y="184" width="122" height="52" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <rect x="312" y="184" width="118" height="52" rx="8" fill="#EFF6FF" stroke="#BFDBFE"/>
+</svg>

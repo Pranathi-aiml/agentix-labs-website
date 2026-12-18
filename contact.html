@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Us | Agentix Labs</title>
+  <meta name="description" content="Contact Agentix Labs — Powering with AI. Reach us in Karimnagar, Telangana, India or submit an enquiry for websites, AI solutions, digital marketing, or automation.">
+  <meta property="og:site_name" content="Agentix Labs">
+  <meta property="og:title" content="Contact Us | Agentix Labs">
+  <meta property="og:description" content="Powering with AI — Share your business goals with Agentix Labs and get a practical, affordable recommendation.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#064CC5">
+  <link rel="icon" href="images/agentix-labs-logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <div class="page-hero-inner">
+          <span class="eyebrow">Contact us</span>
+          <p class="tagline">Powering with AI.</p>
+          <h1>Let's talk about your business.</h1>
+          <p class="lead">Share a few details and we will recommend a clear, affordable next step for your goals.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="enquiry-heading">
+      <div class="container contact-layout">
+        <div class="contact-panel">
+          <h2 id="enquiry-heading">Send an enquiry</h2>
+          <div class="notice">
+            <strong>Direct enquiry:</strong> Fill out the form below and your enquiry will be saved directly for our team to review and follow up.
+          </div>
+          <div id="form-status" class="form-status" role="status" aria-live="polite" hidden></div>
+          <form id="enquiry-form" novalidate>
+            <div class="hp-field" aria-hidden="true">
+              <label for="website_hp">Website</label>
+              <input id="website_hp" name="website_hp" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="name">Full name *</label>
+                <input id="name" name="name" type="text" autocomplete="name" placeholder="Your full name" required aria-describedby="name-error">
+                <span class="error-msg" id="name-error"></span>
+              </div>
+              <div class="form-group">
+                <label for="email">Email *</label>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="you@business.com" required aria-describedby="email-error">
+                <span class="error-msg" id="email-error"></span>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="phone">Phone number *</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" required aria-describedby="phone-error">
+                <span class="error-msg" id="phone-error"></span>
+              </div>
+              <div class="form-group">
+                <label for="service">Service category</label>
+                <select id="service" name="service" aria-describedby="service-error">
+                  <option value="website">Website Development</option>
+                  <option value="landing">Landing Page Development</option>
+                  <option value="ai">AI-Powered Solutions</option>
+                  <option value="marketing">Digital Marketing</option>
+                  <option value="automation">Business Automation</option>
+                  <option value="other" selected>Other / General Enquiry</option>
+                </select>
+                <span class="error-msg" id="service-error"></span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="subject">Subject *</label>
+              <input id="subject" name="subject" type="text" placeholder="e.g. Website or AI Chatbot enquiry" required aria-describedby="subject-error">
+              <span class="error-msg" id="subject-error"></span>
+            </div>
+            <div class="form-group">
+              <label for="message">Message *</label>
+              <textarea id="message" name="message" placeholder="Briefly tell us about your business and what you would like to achieve..." required aria-describedby="message-error"></textarea>
+              <span class="error-msg" id="message-error"></span>
+            </div>
+            <button class="btn btn-primary" type="submit">Send Enquiry</button>
+          </form>
+        </div>
+
+        <aside class="contact-aside" aria-labelledby="details-heading">
+          <h2 id="details-heading">Contact details</h2>
+          <p class="lead">Reach out directly using our official Agentix Labs contact channels.</p>
+          <ul class="contact-list">
+            <li><strong>Email:</strong> <a id="contact-email" href="mailto:contact.agentixlabs@gmail.com">contact.agentixlabs@gmail.com</a></li>
+            <li><strong>Phone:</strong> <a id="contact-phone" href="tel:+919347176017">+91 9347176017</a></li>
+            <li><strong>Address:</strong> <span id="contact-address">Karimnagar, Telangana, India</span></li>
+          </ul>
+          <h3>Follow us</h3>
+          <ul id="contact-social-list" class="contact-list">
+            <li><a href="https://www.instagram.com/agentix_labs?gwpx=MXB6enN3eDdlbnExZw==" target="_blank" rel="noopener noreferrer">Instagram (@agentix_labs)</a></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="script.js" defer></script>
+</body>
+</html>

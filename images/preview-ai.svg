@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" role="img" aria-label="AI Chatbot conversational interface preview">
+  <rect width="480" height="280" rx="12" fill="#EFF6FF"/>
+  <rect x="42" y="22" width="396" height="236" rx="14" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="1.5"/>
+  <rect x="42" y="22" width="396" height="44" rx="14" fill="#0B1736"/>
+  <rect x="42" y="52" width="396" height="14" fill="#0B1736"/>
+  <circle cx="68" cy="44" r="9" fill="#064CC5"/>
+  <rect x="86" y="39" width="118" height="10" rx="5" fill="#FFFFFF"/>
+  <rect x="64" y="84" width="224" height="38" rx="10" fill="#F1F5F9"/>
+  <rect x="80" y="99" width="166" height="8" rx="4" fill="#334155"/>
+  <rect x="190" y="136" width="226" height="46" rx="10" fill="#064CC5"/>
+  <rect x="206" y="150" width="176" height="8" rx="4" fill="#FFFFFF"/>
+  <rect x="206" y="164" width="124" height="7" rx="3.5" fill="#DBEAFE"/>
+  <rect x="64" y="200" width="352" height="38" rx="9" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <rect x="80" y="215" width="144" height="8" rx="4" fill="#94A3B8"/>
+  <rect x="348" y="208" width="56" height="22" rx="6" fill="#064CC5"/>
+</svg>

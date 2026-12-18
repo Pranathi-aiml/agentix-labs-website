@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Account | Agentix Labs</title>
+  <meta name="description" content="Register your Agentix Labs account to manage your profile and access protected services.">
+  <meta name="theme-color" content="#064CC5">
+  <link rel="icon" href="/{{ brand_assets.favicon_url }}" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="auth-section">
+    <div class="container auth-container">
+      <section class="auth-card" aria-labelledby="register-heading">
+        <a class="auth-brand-link" href="/" aria-label="Agentix Labs home">
+          <img src="/{{ brand_assets.logo_dark_url }}" alt="Agentix Labs">
+        </a>
+        <span class="eyebrow">Create Account</span>
+        <h1 id="register-heading" style="font-size:1.75rem">Join Agentix Labs</h1>
+        <p class="lead" style="font-size:0.96rem;margin-bottom:1.25rem">Powering with AI — Register to access your client dashboard.</p>
+
+        {% if not supabase_configured %}
+        <div class="notice" style="margin-bottom:1.25rem;font-size:0.88rem">
+          <strong>Local development mode:</strong> Supabase credentials are not configured in <code>backend\.env</code> yet. Registration uses the local SQLite database with hashed passwords.
+        </div>
+        {% endif %}
+
+        <div id="register-status" class="form-status" role="status" aria-live="polite" hidden></div>
+
+        <form id="register-form" novalidate>
+          <div class="form-group">
+            <label for="full_name">Full name *</label>
+            <input id="full_name" name="full_name" type="text" autocomplete="name" required placeholder="Your full name" aria-describedby="full_name-error">
+            <span class="error-msg" id="full_name-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com" aria-describedby="email-error">
+            <span class="error-msg" id="email-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone number (optional)</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" aria-describedby="phone-error">
+            <span class="error-msg" id="phone-error"></span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="password">Password *</label>
+              <input id="password" name="password" type="password" autocomplete="new-password" required placeholder="Min. 8 characters" aria-describedby="password-error">
+              <span class="error-msg" id="password-error"></span>
+            </div>
+            <div class="form-group">
+              <label for="confirm_password">Confirm password *</label>
+              <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required placeholder="Repeat password" aria-describedby="confirm_password-error">
+              <span class="error-msg" id="confirm_password-error"></span>
+            </div>
+          </div>
+          <button id="register-submit-btn" class="btn btn-primary" type="submit" style="width:100%">Create Account</button>
+        </form>
+
+        <div class="auth-footer-links">
+          <span>Already have an account? <a href="/login">Sign in</a></span>
+          <a href="/">Back to Home</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/script.js" defer></script>
+  <script>
+    (function () {
+      "use strict";
+      const form = document.getElementById("register-form");
+      const statusBox = document.getElementById("register-status");
+      const submitBtn = document.getElementById("register-submit-btn");
+
+      function setFieldError(name, msg) {
+        const input = document.getElementById(name);
+        const err = document.getElementById(name + "-error");
+        if (input) input.classList.toggle("is-invalid", Boolean(msg));
+        if (err) err.textContent = msg || "";
+      }
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        ["full_name", "email", "phone", "password", "confirm_password"].forEach(function (k) { setFieldError(k, ""); });
+
+        const payload = {
+          full_name: form.full_name.value.trim(),
+          email: form.email.value.trim(),
+          phone: form.phone.value.trim(),
+          password: form.password.value,
+          confirm_password: form.confirm_password.value
+        };
+
+        let valid = true;
+        if (payload.full_name.length < 2) { setFieldError("full_name", "Please enter your full name."); valid = false; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)) { setFieldError("email", "Please enter a valid email address."); valid = false; }
+        if (payload.phone) {
+          const digits = payload.phone.replace(/\D/g, "");
+          if (!/^[+()\d\s-]+$/.test(payload.phone) || digits.length < 8 || digits.length > 15) {
+            setFieldError("phone", "Enter 8 to 15 digits or leave blank."); valid = false;
+          }
+        }
+        if (payload.password.length < 8) { setFieldError("password", "Password must be at least 8 characters."); valid = false; }
+        if (payload.password !== payload.confirm_password) { setFieldError("confirm_password", "Passwords do not match."); valid = false; }
+
+        if (!valid) {
+          statusBox.hidden = false;
+          statusBox.className = "form-status error";
+          statusBox.textContent = "Please fix the highlighted fields.";
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating account...";
+        try {
+          const res = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(function () { return {}; });
+          statusBox.hidden = false;
+
+          if (res.ok && data.ok) {
+            statusBox.className = "form-status success";
+            statusBox.textContent = data.message || "Registration successful!";
+            form.reset();
+            if (!data.requires_verification && !data.local_fallback) {
+              setTimeout(function () { location.href = "/dashboard"; }, 800);
+            }
+          } else {
+            statusBox.className = "form-status error";
+            statusBox.textContent = data.error || "Registration failed.";
+            if (data.errors) {
+              Object.keys(data.errors).forEach(function (k) { setFieldError(k, data.errors[k]); });
+            }
+          }
+        } catch (_e) {
+          statusBox.hidden = false;
+          statusBox.className = "form-status error";
+          statusBox.textContent = "Unable to connect to server.";
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Create Account";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
